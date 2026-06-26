@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моя первая веб-страница</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <h1>Добро пожаловать на мою веб-страницу!</h1>
+    <p> Это пример простой веб-страницы, созданной с использованием HTML </p>
+    <p> Вы можете узнать больше о веб-разработке, посетив <a href="https://dzen.ru">Название ссылки</a></p>
+    
+    <p><button onclick="showAlert()">Нажми меня!</button> </p>
+    <script>
+        function showAlert() {
+         alert("Hello js!");
+        }
+    </script>
+    
+    <p><button onclick="ChColor(this)">Я меняю цвет</button></p>
+    <script>
+        function ChColor(button) {
+         // Генерируем случайный цвет в формате RGB
+            const r = Math.floor(Math.random() * 256);
+            const g = Math.floor(Math.random() * 256);
+            const b = Math.floor(Math.random() * 256);
+            
+            // Применяем цвет к фону
+            //document.body.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+            button.style.color = '#333';
+            //const button = document.querySelector('button'); //берет первую по списку кнопку
+            button.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+        }
+    </script>
+     <div class="form-container"> 
+        <h2>📝 Форма ввода</h2>
+        <form id="myForm" > 
+            <div class="form-group">
+                <label for="name">Имя</label>
+                <input type="text" id="name" placeholder="Введите ваше имя" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="example@mail.com" required>
+            </div>
+            <div class="form-group">
+                <label for="message">Сообщение</label>
+                <textarea id="message" placeholder="Ваше сообщение..."></textarea>
+            </div>
+
+            <div class="buttons-row">
+                <button type="button" class="btn btn-api" id="btnApiSubmit">
+                    <span class="btn-text">🚀 Отправить через API</span>
+                    <span class="spinner"></span>
+                </button>
+                <button type="button" class="btn btn-local" id="btnLocalSubmit">
+                    <span class="btn-text">💾 Локальная имитация</span>
+                    <span class="spinner"></span>
+                </button>
+                <button type="reset" class="btn btn-reset">🔄</button>
+            </div>
+             <div class="status" id="status"></div>
+        </form>
+    </div>
+        <!-- Отображение введенных данных -->
+    <div class="data-display" id="dataDisplay">
+        <h3>✅ Введенные данные:</h3>
+        <div id="dataContent"></div>
+    </div>
+
+    <p><div class="info" id="info">
+        Нажми на кнопку или заполни форму
+    </div></p>
+
+    <script>
+        // Сбор данных из формы
+        function getFormData() {
+            return {  // Собираем данные из формы
+                name: document.getElementById('name').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                message: document.getElementById('message').value.trim() || null,
+                timestamp: new Date().toISOString()
+            }
+        }
+        
+        // Валидация данных
+        function validateForm(data) {
+            if (!data.name || !data.email) {
+                showStatus('error', '❌ Пожалуйста, заполните обязательные поля (Имя и Email)');
+                return false;
+            }
+            return true;
+        }
+
+        // Отображение статуса
+        function showStatus(type, message) {
+            const status = document.getElementById('status');
+            status.className = `status ${type}`;
+            status.textContent = message;
+            status.style.display = 'block';
+            
+            // Автоматически скрываем через 5 секунд
+            clearTimeout(window.statusTimeout);
+            window.statusTimeout = setTimeout(() => {
+                status.style.display = 'none';
+            }, 5000);
+        }
+
+        // Функция отображения данных
+        function displayData(data) {
+            const display = document.getElementById('dataDisplay');
+            const content = document.getElementById('dataContent');
+            const badge = document.getElementById('dataBadge');
+            
+            // Меняем бейдж в зависимости от метода
+            if (method === 'api') {
+                badge.textContent = '🚀 API';
+                badge.className = 'badge badge-api';
+            } else {
+                badge.textContent = '💾 Локально';
+                badge.className = 'badge badge-local';
+            }
+            
+            const messageDisplay = data.message || 'не указано';
+
+            content.innerHTML = `
+                <div class="data-item">
+                    <span class="data-label">Имя:</span>
+                    <span class="data-value">${data.name}</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">Email:</span>
+                    <span class="data-value">${data.email}</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">Сообщение:</span>
+                    <span class="data-value">${messageDisplay}</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">Время:</span>
+                    <span class="data-value">${new Date(data.timestamp).toLocaleString()}</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">Способ:</span>
+                    <span class="data-value">${method === 'api' ? '🚀 Отправка через API' : '💾 Локальная имитация'}</span>
+                </div>
+            `;
+            
+            display.classList.add('show');
+        }
+
+        // Обновление информационного сообщения внизу
+        function updateInfo(message, isSuccess = false) {
+            const info = document.getElementById('info');
+            info.textContent = message;
+            st = info.style.background;
+            if (isSuccess) {
+                info.style.background = 'rgba(46, 204, 113, 0.9)';
+            } else if (message.includes('Ошибка')) {
+                info.style.background = 'rgba(231, 76, 60, 0.9)';
+            } else {
+                info.style.background = st;
+            }
+            // Сбрасываем цвет уведомления через 3 секунды
+            setTimeout(() => {
+                info.style.background = st;
+                info.textContent = 'Нажми на кнопку или заполни форму';
+            }, 3000);
+        }    
+
+         // ========== Отправка через API (Fetch) ==========
+        async function sendViaAPI() {
+            const btn = document.getElementById('btnApiSubmit');
+            const data = getFormData();
+            
+            // Валидация
+            if (!validateForm(data)) {
+                return;
+            }
+            
+            // Показываем загрузку
+            btn.classList.add('loading');
+            btn.disabled = true;
+            
+            try {
+                // Имитация задержки для наглядности
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // Отправка через Fetch API
+                const response = await fetch('https://jsonplaceholder.typicode.com/posts', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Ошибка HTTP: ${response.status}`);
+                }
+                
+                const responseData = await response.json();
+                
+                // Успех
+                showStatus('success', '✅ Данные успешно отправлены через API!');
+                displayData(data, 'api');
+                updateInfo(`✅ API: Данные отправлены! Привет, ${data.name}!`, true);
+                
+                console.log('✅ API Ответ:', responseData);
+                console.log('📤 Отправленные данные:', data);
+                
+            } catch (error) {
+                // Ошибка
+                console.error('❌ Ошибка API:', error);
+                showStatus('error', `❌ Ошибка API: ${error.message}`);
+                updateInfo(`❌ Ошибка API: ${error.message}`, false);
+                
+                // Всё равно показываем данные локально
+                displayData(data, 'api');
+                
+            } finally {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        }
+
+        // ========== Локальная имитация отправки ==========
+        function sendLocal() {
+            const btn = document.getElementById('btnLocalSubmit');
+            const data = getFormData();
+            
+            // Валидация
+            if (!validateForm(data)) {
+                return;
+            }
+            
+            // Показываем загрузку
+            btn.classList.add('loading');
+            btn.disabled = true;
+            
+            // Имитируем отправку с задержкой
+            setTimeout(() => {
+                // Генерируем случайный ID для имитации
+                const localId = Math.floor(Math.random() * 10000);
+                
+                // Успех
+                showStatus('info', '💾 Данные сохранены локально! (имитация)');
+                displayData(data, 'local');
+                updateInfo(`💾 Локально: Данные сохранены! ID: ${localId}`, true);
+                
+                console.log('💾 Локальное сохранение:', {
+                    ...data,
+                    localId: localId,
+                    method: 'local'
+                });
+                
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }, 1000);
+        }
+
+        // ========== Назначение обработчиков ==========
+        
+        // Кнопка "Отправить через API"
+        document.getElementById('btnApiSubmit').addEventListener('click', sendViaAPI);
+        
+        // Кнопка "Локальная имитация"
+        document.getElementById('btnLocalSubmit').addEventListener('click', sendLocal);
+        
+        // Обработка Enter в полях формы (отправка через API по умолчанию)
+        document.getElementById('myForm').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                sendViaAPI();
+            }
+        });
+        
+    </script>
+</body>
+</html>
